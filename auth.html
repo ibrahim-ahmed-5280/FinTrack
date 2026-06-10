@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Sign Up — finTrack</title>
+  <meta name="description" content="Login or create your finTrack account to start managing your personal finances." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+  <!-- ============================================================
+       LEFT PANEL — Solid palette background + key details
+  ============================================================ -->
+  <div class="auth-panel-left">
+
+    <!-- Logo — top-left -->
+    <a href="index.html" class="left-logo">
+      <span class="left-logo-icon"><i class="material-icons-round">account_balance_wallet</i></span>
+      <span class="left-logo-text">fin<strong>Track</strong></span>
+    </a>
+
+    <!-- Tagline + pills at bottom -->
+    <div class="left-content">
+      <div class="left-tagline">
+        <h2>Smart personal<br/><span>finance tracker.</span></h2>
+        <p>A simple, modern, and secure tool designed to help you organize expenses, log revenues, and analyze cash flow offline.</p>
+      </div>
+      <div class="left-pills">
+        <div class="left-pill">
+          <i class="material-icons-round">shield</i>
+          <span>100% Private — No Cloud Storage</span>
+        </div>
+        <div class="left-pill">
+          <i class="material-icons-round">offline_bolt</i>
+          <span>Offline-First &amp; Lightning Fast</span>
+        </div>
+        <div class="left-pill">
+          <i class="material-icons-round">insights</i>
+          <span>Beautiful Charts &amp; Analytics</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================
+       RIGHT PANEL — Form only
+  ============================================================ -->
+  <div class="auth-panel-right">
+
+    <!-- Top bar: back link -->
+    <div class="auth-top-bar">
+      <a href="index.html" class="auth-back">
+        <i class="material-icons-round">arrow_back</i> Back to Home
+      </a>
+    </div>
+
+    <div class="mobile-logo-wrap">
+      <a href="index.html" class="left-logo">
+        <span class="left-logo-icon"><i class="material-icons-round">account_balance_wallet</i></span>
+        <span class="left-logo-text">fin<strong>Track</strong></span>
+      </a>
+    </div>
+
+    <div class="auth-card">
+
+      <!-- Header row containing Tab switcher + Theme Toggle -->
+      <div class="auth-header-row">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">
+            <i class="material-icons-round">login</i> Login
+          </button>
+          <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">
+            <i class="material-icons-round">person_add</i> Sign Up
+          </button>
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <i class="material-icons-round" id="themeIcon">light_mode</i>
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-header">
+          <h3>Welcome back!</h3>
+          <p>Sign in to your finTrack account</p>
+        </div>
+
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <div class="input-wrap">
+            <i class="material-icons-round">email</i>
+            <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <i class="material-icons-round">lock</i>
+            <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" class="toggle-pw" onclick="togglePassword('loginPassword', this)" aria-label="Show/hide">
+              <i class="material-icons-round">visibility</i>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="form-error" style="display:none"></div>
+
+        <button type="submit" class="btn-submit" id="loginBtn">
+          <i class="material-icons-round">login</i>
+          <span>Sign In</span>
+          <div class="btn-spinner" id="loginSpinner"></div>
+        </button>
+
+        <p class="form-switch">
+          Don't have an account?
+          <a href="#" onclick="switchTab('signup'); return false;">Create one free</a>
+        </p>
+
+        <div class="demo-hint">
+          <i class="material-icons-round">info</i>
+          <span>Try <strong>demo@fintrack.com</strong> / <strong>demo1234</strong> for a pre-loaded demo</span>
+        </div>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)">
+        <div class="form-header">
+          <h3>Create your account</h3>
+          <p>Start tracking your finances for free</p>
+        </div>
+
+        <div class="form-group">
+          <label for="signupName">Full Name</label>
+          <div class="input-wrap">
+            <i class="material-icons-round">person</i>
+            <input type="text" id="signupName" placeholder="Your full name" required autocomplete="name" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signupEmail">Email Address</label>
+          <div class="input-wrap">
+            <i class="material-icons-round">email</i>
+            <input type="email" id="signupEmail" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <div class="input-wrap">
+            <i class="material-icons-round">lock</i>
+            <input type="password" id="signupPassword" placeholder="Min. 6 characters" required autocomplete="new-password" minlength="6" />
+            <button type="button" class="toggle-pw" onclick="togglePassword('signupPassword', this)" aria-label="Show/hide">
+              <i class="material-icons-round">visibility</i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signupConfirm">Confirm Password</label>
+          <div class="input-wrap">
+            <i class="material-icons-round">lock_outline</i>
+            <input type="password" id="signupConfirm" placeholder="Repeat your password" required autocomplete="new-password" />
+          </div>
+        </div>
+
+        <div id="signupError"   class="form-error"   style="display:none"></div>
+        <div id="signupSuccess" class="form-success"  style="display:none"></div>
+
+        <button type="submit" class="btn-submit" id="signupBtn">
+          <i class="material-icons-round">person_add</i>
+          <span>Create Account</span>
+          <div class="btn-spinner" id="signupSpinner"></div>
+        </button>
+
+        <p class="form-switch">
+          Already have an account?
+          <a href="#" onclick="switchTab('login'); return false;">Sign in</a>
+        </p>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+  // ---- THEME ----
+  const saved = localStorage.getItem('ft_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeIcon').textContent = saved === 'dark' ? 'light_mode' : 'dark_mode';
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const cur  = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('ft_theme', next);
+    document.getElementById('themeIcon').textContent = next === 'dark' ? 'light_mode' : 'dark_mode';
+  });
+
+  // ---- URL MODE ----
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('mode') === 'signup') switchTab('signup');
+
+  // ---- REDIRECT IF LOGGED IN ----
+  if (localStorage.getItem('ft_session')) window.location.href = 'dashboard.html';
+</script>
+</body>
+</html>
