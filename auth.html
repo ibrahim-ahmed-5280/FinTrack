@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login / Sign Up — finTrack</title>
   <meta name="description" content="Login or create your finTrack account to start managing your personal finances." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -25,6 +26,40 @@
       <span class="left-logo-icon"><i class="material-icons-round">account_balance_wallet</i></span>
       <span class="left-logo-text">fin<strong>Track</strong></span>
     </a>
+
+    <!-- Beautiful visual mockup of the dashboard -->
+    <div class="auth-mock-container">
+      <div class="mock-card main-mock">
+        <div class="mock-card-header">
+          <span class="mock-label">Balance Overview</span>
+          <span class="mock-badge">+14.2%</span>
+        </div>
+        <div class="mock-amount">$8,450.00</div>
+        <div class="mock-sparkline">
+          <div class="spark-bar" style="height: 35%;"></div>
+          <div class="spark-bar" style="height: 48%;"></div>
+          <div class="spark-bar" style="height: 38%;"></div>
+          <div class="spark-bar" style="height: 58%;"></div>
+          <div class="spark-bar" style="height: 72%;"></div>
+          <div class="spark-bar" style="height: 55%;"></div>
+          <div class="spark-bar" style="height: 88%;"></div>
+        </div>
+      </div>
+      <div class="mock-card float-mock-1">
+        <div class="mock-icon rev"><i class="material-icons-round">trending_up</i></div>
+        <div>
+          <span class="mock-mini-label">Salary Received</span>
+          <span class="mock-mini-val">+$3,200.00</span>
+        </div>
+      </div>
+      <div class="mock-card float-mock-2">
+        <div class="mock-icon exp"><i class="material-icons-round">shopping_bag</i></div>
+        <div>
+          <span class="mock-mini-label">Groceries Expense</span>
+          <span class="mock-mini-val">-$154.20</span>
+        </div>
+      </div>
+    </div>
 
     <!-- Tagline + pills at bottom -->
     <div class="left-content">
@@ -81,9 +116,6 @@
             <i class="material-icons-round">person_add</i> Sign Up
           </button>
         </div>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-          <i class="material-icons-round" id="themeIcon">light_mode</i>
-        </button>
       </div>
 
       <!-- LOGIN FORM -->
@@ -198,15 +230,6 @@
   // ---- THEME ----
   const saved = localStorage.getItem('ft_theme') || 'dark';
   document.documentElement.setAttribute('data-theme', saved);
-  document.getElementById('themeIcon').textContent = saved === 'dark' ? 'light_mode' : 'dark_mode';
-
-  document.getElementById('themeToggle').addEventListener('click', () => {
-    const cur  = document.documentElement.getAttribute('data-theme');
-    const next = cur === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('ft_theme', next);
-    document.getElementById('themeIcon').textContent = next === 'dark' ? 'light_mode' : 'dark_mode';
-  });
 
   // ---- URL MODE ----
   const p = new URLSearchParams(window.location.search);

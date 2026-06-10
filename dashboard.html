@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — finTrack</title>
   <meta name="description" content="Manage your personal finances with finTrack — track revenues, expenses, and allowances." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round|Material+Icons+Outlined" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="css/dashboard.css" />
@@ -28,30 +29,39 @@
     </div>
 
     <nav class="sidebar-nav">
-      <div class="nav-section-label">Main</div>
+      <div class="nav-section-label">Home</div>
       <a href="#" class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this); return false;">
-        <i class="material-icons-round">dashboard</i>
+        <i class="material-icons-outlined">grid_view</i>
         <span>Dashboard</span>
         <div class="nav-indicator"></div>
       </a>
+      
+      <div class="nav-section-label">Transactions</div>
       <a href="#" class="nav-item" data-tab="revenue" onclick="switchTab('revenue', this); return false;">
-        <i class="material-icons-round">trending_up</i>
+        <i class="material-icons-outlined">trending_up</i>
         <span>Revenue</span>
         <div class="nav-indicator"></div>
       </a>
       <a href="#" class="nav-item" data-tab="expenses" onclick="switchTab('expenses', this); return false;">
-        <i class="material-icons-round">trending_down</i>
+        <i class="material-icons-outlined">trending_down</i>
         <span>Expenses</span>
         <div class="nav-indicator"></div>
       </a>
       <a href="#" class="nav-item" data-tab="allowances" onclick="switchTab('allowances', this); return false;">
-        <i class="material-icons-round">card_giftcard</i>
+        <i class="material-icons-outlined">card_giftcard</i>
         <span>Allowances</span>
         <div class="nav-indicator"></div>
       </a>
+
+      <div class="nav-section-label">Analysis</div>
       <a href="#" class="nav-item" data-tab="summary" onclick="switchTab('summary', this); return false;">
-        <i class="material-icons-round">analytics</i>
+        <i class="material-icons-outlined">analytics</i>
         <span>Net Summary</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a href="presentation.html" class="nav-item" target="_blank">
+        <i class="material-icons-outlined">slideshow</i>
+        <span>Presentation</span>
         <div class="nav-indicator"></div>
       </a>
     </nav>
@@ -80,10 +90,10 @@
     <header class="topbar">
       <div class="topbar-left">
         <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle sidebar">
-          <i class="material-icons-round">menu</i>
+          <i class="material-icons-outlined">menu</i>
         </button>
         <div class="page-title" id="pageTitle">
-          <i class="material-icons-round">dashboard</i>
+          <i class="material-icons-outlined">grid_view</i>
           <span>Dashboard</span>
         </div>
       </div>
@@ -94,10 +104,7 @@
           <span id="topbarName">Demo User</span>
         </div>
         <button class="theme-toggle-dash" id="themeToggleDash" aria-label="Toggle theme">
-          <i class="material-icons-round" id="themeIconDash">light_mode</i>
-        </button>
-        <button class="btn-icon" onclick="handleLogout()" title="Logout">
-          <i class="material-icons-round">logout</i>
+          <i class="material-icons-outlined" id="themeIconDash">dark_mode</i>
         </button>
       </div>
     </header>
@@ -115,44 +122,51 @@
             <p>Here's your financial overview. Keep up the great work!</p>
           </div>
           <div class="welcome-icon">
-            <i class="material-icons-round">account_balance</i>
+            <i class="material-icons-outlined">account_balance</i>
           </div>
         </div>
 
         <!-- Summary Cards -->
         <div class="cards-grid">
           <div class="summary-card revenue-card">
-            <div class="card-icon"><i class="material-icons-round">trending_up</i></div>
-            <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-icon"><i class="material-icons-round">trending_up</i></div>
               <span class="card-label">Total Revenue</span>
-              <span class="card-value" id="totalRevenue">$0.00</span>
             </div>
-            <div class="card-bg-icon"><i class="material-icons-round">trending_up</i></div>
+            <div class="card-value-row">
+              <span class="card-value" id="totalRevenue">$0.00</span>
+              <span class="card-trend" id="revenueTrend">—</span>
+            </div>
           </div>
           <div class="summary-card expense-card">
-            <div class="card-icon"><i class="material-icons-round">trending_down</i></div>
-            <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-icon"><i class="material-icons-round">trending_down</i></div>
               <span class="card-label">Total Expenses</span>
-              <span class="card-value" id="totalExpenses">$0.00</span>
             </div>
-            <div class="card-bg-icon"><i class="material-icons-round">trending_down</i></div>
+            <div class="card-value-row">
+              <span class="card-value" id="totalExpenses">$0.00</span>
+              <span class="card-trend" id="expensesTrend">—</span>
+            </div>
           </div>
           <div class="summary-card allowance-card">
-            <div class="card-icon"><i class="material-icons-round">card_giftcard</i></div>
-            <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-icon"><i class="material-icons-round">card_giftcard</i></div>
               <span class="card-label">Total Allowances</span>
-              <span class="card-value" id="totalAllowances">$0.00</span>
             </div>
-            <div class="card-bg-icon"><i class="material-icons-round">card_giftcard</i></div>
+            <div class="card-value-row">
+              <span class="card-value" id="totalAllowances">$0.00</span>
+              <span class="card-trend" id="allowancesTrend">—</span>
+            </div>
           </div>
           <div class="summary-card net-card" id="netCard">
-            <div class="card-icon"><i class="material-icons-round" id="netIcon">account_balance</i></div>
-            <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-icon"><i class="material-icons-round" id="netIcon">account_balance</i></div>
               <span class="card-label" id="netLabel">Net Income</span>
-              <span class="card-value" id="netAmount">$0.00</span>
-              <span class="card-sub">Revenue + Allowances − Expenses</span>
             </div>
-            <div class="card-bg-icon"><i class="material-icons-round">account_balance</i></div>
+            <div class="card-value-row">
+              <span class="card-value" id="netAmount">$0.00</span>
+              <span class="card-trend" id="netTrend">—</span>
+            </div>
           </div>
         </div>
 
@@ -452,7 +466,7 @@
               <i class="material-icons-round">chevron_left</i>
             </button>
             <span id="selectedYear" class="year-label">2026</span>
-            <button class="year-btn" onclick="changeYear(1)">
+            <button class="year-btn" id="btnNextYear" onclick="changeYear(1)">
               <i class="material-icons-round">chevron_right</i>
             </button>
           </div>
@@ -461,36 +475,44 @@
         <!-- Yearly Cards -->
         <div class="cards-grid">
           <div class="summary-card revenue-card">
-            <div class="card-icon"><i class="material-icons-round">trending_up</i></div>
-            <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-icon"><i class="material-icons-round">trending_up</i></div>
               <span class="card-label">Year Revenue</span>
-              <span class="card-value" id="yearRevenue">$0.00</span>
             </div>
-            <div class="card-bg-icon"><i class="material-icons-round">trending_up</i></div>
+            <div class="card-value-row">
+              <span class="card-value" id="yearRevenue">$0.00</span>
+              <span class="card-trend" id="yearRevenueTrend">—</span>
+            </div>
           </div>
           <div class="summary-card expense-card">
-            <div class="card-icon"><i class="material-icons-round">trending_down</i></div>
-            <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-icon"><i class="material-icons-round">trending_down</i></div>
               <span class="card-label">Year Expenses</span>
-              <span class="card-value" id="yearExpenses">$0.00</span>
             </div>
-            <div class="card-bg-icon"><i class="material-icons-round">trending_down</i></div>
+            <div class="card-value-row">
+              <span class="card-value" id="yearExpenses">$0.00</span>
+              <span class="card-trend" id="yearExpensesTrend">—</span>
+            </div>
           </div>
           <div class="summary-card allowance-card">
-            <div class="card-icon"><i class="material-icons-round">card_giftcard</i></div>
-            <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-icon"><i class="material-icons-round">card_giftcard</i></div>
               <span class="card-label">Year Allowances</span>
-              <span class="card-value" id="yearAllowances">$0.00</span>
             </div>
-            <div class="card-bg-icon"><i class="material-icons-round">card_giftcard</i></div>
+            <div class="card-value-row">
+              <span class="card-value" id="yearAllowances">$0.00</span>
+              <span class="card-trend" id="yearAllowancesTrend">—</span>
+            </div>
           </div>
           <div class="summary-card net-card" id="yearNetCard">
-            <div class="card-icon"><i class="material-icons-round" id="yearNetIcon">account_balance</i></div>
-            <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-icon"><i class="material-icons-round" id="yearNetIcon">account_balance</i></div>
               <span class="card-label" id="yearNetLabel">Net Income</span>
-              <span class="card-value" id="yearNetAmount">$0.00</span>
             </div>
-            <div class="card-bg-icon"><i class="material-icons-round">account_balance</i></div>
+            <div class="card-value-row">
+              <span class="card-value" id="yearNetAmount">$0.00</span>
+              <span class="card-trend" id="yearNetTrend">—</span>
+            </div>
           </div>
         </div>
 

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>finTrack Presentation Slides</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card2: #f8fafc;
+      --accent: #2563eb;
+      --accent-h: #1d4ed8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --border: rgba(37, 99, 235, 0.08);
+      --font: 'Inter', sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+      --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon i { font-size: 18px; color: #fff; }
+    .logo-text { font-family: var(--font-display); font-size: 1.25rem; color: var(--text); }
+    .logo-text strong { color: var(--accent); }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-muted); text-decoration: none;
+      font-weight: 500; font-size: 0.9rem;
+      transition: color var(--transition);
+    }
+    .back-btn:hover { color: var(--accent); }
+
+    .presentation-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      position: relative;
+      background: radial-gradient(circle at center, rgba(59, 130, 246, 0.03) 0%, transparent 70%);
+    }
+
+    .slide-wrapper {
+      width: 100%;
+      max-width: 900px;
+      height: 550px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: scale(0.98) translateY(10px);
+      transition: opacity var(--transition), transform var(--transition);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slide-tag {
+      color: var(--accent);
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-size: 0.85rem;
+      font-family: var(--font-display);
+    }
+    .slide-number {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .slide-body h2 {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .slide-body p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+    
+    .slide-image-wrap {
+      width: 100%;
+      max-width: 680px;
+      max-height: 260px;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.04);
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .slide-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    .slide-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      z-index: 10;
+    }
+    .nav-arrow:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.15);
+    }
+    .nav-prev { left: 20px; }
+    .nav-next { right: 20px; }
+    
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.5);
+      border-top: 1px solid var(--border);
+      z-index: 10;
+    }
+    
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.2);
+    }
+
+    .key-hint {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    
+    /* Layout grid for features */
+    .features-slide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 760px;
+      margin-top: 25px;
+    }
+    .feature-slide-box {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .feature-slide-box h3 {
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-family: var(--font-display);
+    }
+    .feature-slide-box p {
+      font-size: 0.82rem !important;
+      line-height: 1.4 !important;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .nav-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">
+      <span class="logo-icon"><i class="material-icons-round">account_balance_wallet</i></span>
+      <span class="logo-text">fin<strong>Track</strong></span>
+    </a>
+    <a href="index.html" class="back-btn">
+      <i class="material-icons-round">home</i> Back to Home
+    </a>
+  </header>
+
+  <main class="presentation-container">
+    <button class="nav-arrow nav-prev" onclick="prevSlide()" aria-label="Previous slide">
+      <i class="material-icons-round">chevron_left</i>
+    </button>
+    
+    <div class="slide-wrapper">
+      
+      <!-- Slide 1: Cover -->
+      <div class="slide active">
+        <div class="slide-header">
+          <span class="slide-tag">Overview</span>
+          <span class="slide-number">01 / 10</span>
+        </div>
+        <div class="slide-body">
+          <h2 style="font-size: 3rem;">fin<span style="color: var(--accent);">Track</span></h2>
+          <p style="font-size: 1.25rem;">Master Your Money. Track Every Dollar.</p>
+          <div style="width: 50px; height: 3px; background: var(--accent); margin: 25px 0;"></div>
+          <p style="font-size: 0.95rem; color: var(--text-dim);">A Premium, Private Personal Finance Tracker built for modern budget management.</p>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 2: The Budgeting Problem -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Market Context</span>
+          <span class="slide-number">02 / 10</span>
+        </div>
+        <div class="slide-body" style="text-align: left; align-items: flex-start;">
+          <h2>The Budgeting Problem</h2>
+          <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; margin-top: 10px;">
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+              <span style="color: var(--accent); font-weight: bold; font-size: 1.25rem;">✕</span>
+              <p><strong>Complexity:</strong> Spreadsheets are static, complex, and hard to manage on mobile devices.</p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+              <span style="color: var(--accent); font-weight: bold; font-size: 1.25rem;">✕</span>
+              <p><strong>Privacy Issues:</strong> Traditional cloud finance software aggregates, processes, and sells private transaction details.</p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+              <span style="color: var(--accent); font-weight: bold; font-size: 1.25rem;">✕</span>
+              <p><strong>Poor Design:</strong> Legacy financial applications are clunky, visual clutter, and lack interactive animations.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 3: The Solution -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Our Value</span>
+          <span class="slide-number">03 / 10</span>
+        </div>
+        <div class="slide-body" style="text-align: left; align-items: flex-start;">
+          <h2>Our Core Solution</h2>
+          <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; margin-top: 10px;">
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+              <span style="color: var(--accent); font-weight: bold; font-size: 1.25rem;">✓</span>
+              <p><strong>100% Private:</strong> All transaction records stay local in the browser. Zero cloud transmission.</p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+              <span style="color: var(--accent); font-weight: bold; font-size: 1.25rem;">✓</span>
+              <p><strong>Blazing Fast:</strong> Written in raw client-side Javascript — instantly operational with no load wait.</p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+              <span style="color: var(--accent); font-weight: bold; font-size: 1.25rem;">✓</span>
+              <p><strong>Premium Design:</strong> Frosted glass elements, solid blue color plates, and corner morphing hover transitions.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 4: Onboarding (Hero) -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Product Tour</span>
+          <span class="slide-number">04 / 10</span>
+        </div>
+        <div class="slide-body">
+          <h2>Stunning Landing Experience</h2>
+          <p>The onboarding page features responsive grid sections, modern typography, and glowing radial ambient backdrops.</p>
+          <div class="slide-image-wrap">
+            <img src="media__1781120036809.png" alt="Hero Landing Page Screenshot">
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 5: Secure Auth Panel -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Product Tour</span>
+          <span class="slide-number">05 / 10</span>
+        </div>
+        <div class="slide-body">
+          <h2>Clean Login Layout</h2>
+          <p>A beautifully split screen interface offering credential forms on the right and a balance layout mockup on the left.</p>
+          <div class="slide-image-wrap" style="max-height: 240px;">
+            <img src="media__1781120039858.png" alt="Login Auth Screenshot">
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 6: Centralized Dashboard -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Product Tour</span>
+          <span class="slide-number">06 / 10</span>
+        </div>
+        <div class="slide-body">
+          <h2>Unified Dashboard Hub</h2>
+          <p>Consolidates key metrics into glassmorphic cards showing Net Income, Revenues, Expenses, and Allowance metrics instantly.</p>
+          <div class="slide-image-wrap">
+            <img src="media__1781120042376.png" alt="Dashboard Hub Screenshot">
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 7: Pillars -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Architecture</span>
+          <span class="slide-number">07 / 10</span>
+        </div>
+        <div class="slide-body">
+          <h2>Core Transaction Pillars</h2>
+          <p>Finances are structured into three distinct datasets summing dynamically to output net cashflow.</p>
+          <div class="features-slide-grid">
+            <div class="feature-slide-box">
+              <h3>Revenues</h3>
+              <p>Logs base salaries, dividends, and earnings with descriptions and category groups.</p>
+            </div>
+            <div class="feature-slide-box">
+              <h3>Expenses</h3>
+              <p>Logs bills, purchases, and variable spending to identify money-draining items.</p>
+            </div>
+            <div class="feature-slide-box">
+              <h3>Allowances</h3>
+              <p>Records cash gifts, awards, and irregular inflows counted separately in net worth.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 8: Interactive Visualization -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Features</span>
+          <span class="slide-number">08 / 10</span>
+        </div>
+        <div class="slide-body" style="text-align: left; align-items: flex-start;">
+          <h2>Interactive Chart System</h2>
+          <div style="display: flex; flex-direction: column; gap: 18px; width: 100%; margin-top: 10px;">
+            <p>📈 <strong>Net Summary Line Chart:</strong> Renders multi-month profit trends with custom styled tooltips and flat fills.</p>
+            <p>📊 <strong>Monthly Overview Bar Chart:</strong> Visualizes inflows vs. outflows side-by-side with rounded dataset bars.</p>
+            <p>🍩 <strong>Expense Breakdown Doughnut Chart:</strong> Maps cost categories dynamically, centering the total outflow text.</p>
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 9: Privacy First -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Privacy &amp; Stack</span>
+          <span class="slide-number">09 / 10</span>
+        </div>
+        <div class="slide-body" style="text-align: left; align-items: flex-start;">
+          <h2>Security &amp; Tech Details</h2>
+          <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; margin-top: 10px;">
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+              <span style="color: var(--accent); font-weight: bold;">🔒</span>
+              <p><strong>Zero External APIs:</strong> Your financial data is not transmitted to external cloud systems. All updates occur purely within local memory.</p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+              <span style="color: var(--accent); font-weight: bold;">💾</span>
+              <p><strong>Browser-Backed Sandbox:</strong> Uses isolated LocalStorage keys which remain sandboxed on your local hardware.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+      <!-- Slide 10: Conclusion -->
+      <div class="slide">
+        <div class="slide-header">
+          <span class="slide-tag">Ready</span>
+          <span class="slide-number">10 / 10</span>
+        </div>
+        <div class="slide-body">
+          <h2 style="font-size: 2.2rem;">Empower Your Budgeting</h2>
+          <p style="margin-bottom: 30px;">Ditch complex sheets and privacy-tracking clouds. Experience finTrack today.</p>
+          <div style="display: flex; gap: 15px;">
+            <a href="auth.html?mode=signup" style="background: var(--accent); color: #fff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: bold; font-size: 0.95rem; box-shadow: 0 4px 15px rgba(37,99,235,0.25);">Get Started Free</a>
+            <a href="index.html" style="border: 1.5px solid var(--border); color: var(--text); text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: bold; font-size: 0.95rem;">Back to Home</a>
+          </div>
+        </div>
+        <div class="slide-footer">finTrack Presentation</div>
+      </div>
+
+    </div>
+
+    <button class="nav-arrow nav-next" onclick="nextSlide()" aria-label="Next slide">
+      <i class="material-icons-round">chevron_right</i>
+    </button>
+  </main>
+
+  <div class="controls">
+    <div class="dots" id="dotsContainer"></div>
+    <div class="key-hint">Press <strong>Left / Right Arrow</strong> keys to navigate slides</div>
+  </div>
+
+  <script>
+    let currentIdx = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dotsContainer');
+    
+    // Create navigation dots
+    slides.forEach((_, i) => {
+      const dot = document.createElement('div');
+      dot.className = `dot ${i === 0 ? 'active' : ''}`;
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    });
+    
+    const dots = document.querySelectorAll('.dot');
+
+    function updateSlideState() {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === currentIdx);
+      });
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentIdx);
+      });
+    }
+
+    function nextSlide() {
+      if (currentIdx < slides.length - 1) {
+        currentIdx++;
+        updateSlideState();
+      }
+    }
+
+    function prevSlide() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        updateSlideState();
+      }
+    }
+
+    function goToSlide(index) {
+      currentIdx = index;
+      updateSlideState();
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>

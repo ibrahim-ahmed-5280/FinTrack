@@ -170,7 +170,7 @@ function handleLogin(e) {
 
     setSession(user);
     btn.innerHTML = '<i class="material-icons-round">check</i><span>Success!</span>';
-    btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+    btn.style.background = '#10b981';
 
     setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
   }, 800);
@@ -223,7 +223,7 @@ function handleSignup(e) {
 
     showSuccess('signupSuccess', '✓ Account created! Redirecting to your dashboard...');
     btn.innerHTML = '<i class="material-icons-round">check</i><span>Welcome!</span>';
-    btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+    btn.style.background = '#10b981';
 
     setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
   }, 900);

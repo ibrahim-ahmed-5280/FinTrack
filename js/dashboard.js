@@ -28,7 +28,7 @@ const CAT_COLORS = {
 };
 
 const TAB_META = {
-  dashboard:  { icon: 'dashboard',    label: 'Dashboard'   },
+  dashboard:  { icon: 'grid_view',    label: 'Dashboard'   },
   revenue:    { icon: 'trending_up',  label: 'Revenue'     },
   expenses:   { icon: 'trending_down',label: 'Expenses'    },
   allowances: { icon: 'card_giftcard',label: 'Allowances'  },
@@ -216,7 +216,7 @@ function switchTab(tabId, navEl) {
   const meta = TAB_META[tabId];
   if (meta) {
     const pt = document.getElementById('pageTitle');
-    if (pt) pt.innerHTML = `<i class="material-icons-round">${meta.icon}</i><span>${meta.label}</span>`;
+    if (pt) pt.innerHTML = `<i class="material-icons-outlined">${meta.icon}</i><span>${meta.label}</span>`;
   }
 
   if (tabId === 'dashboard')  { renderDashboard(); }
@@ -277,6 +277,12 @@ function renderDashboard() {
     if (netLabel) netLabel.textContent = 'Net Loss';
     if (netIcon)  netIcon.textContent  = 'trending_down';
   }
+
+  // Calculate and display trend values
+  updateTrendElement('revenueTrend', userData.revenues);
+  updateTrendElement('expensesTrend', userData.expenses);
+  updateTrendElement('allowancesTrend', userData.allowances);
+  updateNetTrendElement('netTrend');
 
   renderMainChart();
   renderDonutChart();
@@ -348,9 +354,9 @@ function renderMainChart() {
     data: {
       labels,
       datasets: [
-        { label:'Revenue',    data:revData, backgroundColor:'rgba(59,130,246,0.8)',  borderColor:'#3b82f6', borderWidth:2, borderRadius:5, borderSkipped:false },
-        { label:'Expenses',   data:expData, backgroundColor:'rgba(96,165,250,0.7)',  borderColor:'#60a5fa', borderWidth:2, borderRadius:5, borderSkipped:false },
-        { label:'Allowances', data:allData, backgroundColor:'rgba(147,197,253,0.65)', borderColor:'#93c5fd', borderWidth:2, borderRadius:5, borderSkipped:false }
+        { label:'Revenue',    data:revData, backgroundColor:'rgba(59, 130, 246, 0.85)', borderColor:'#3b82f6', borderWidth:1.5, borderRadius:6, borderSkipped:false },
+        { label:'Expenses',   data:expData, backgroundColor:'rgba(244,63,94,0.75)',  borderColor:'#f43f5e', borderWidth:1.5, borderRadius:6, borderSkipped:false },
+        { label:'Allowances', data:allData, backgroundColor:'rgba(245,158,11,0.7)',   borderColor:'#f59e0b', borderWidth:1.5, borderRadius:6, borderSkipped:false }
       ]
     },
     options: baseChartOptions()
@@ -358,8 +364,8 @@ function renderMainChart() {
 }
 
 function renderDonutChart() {
-  const ctx = document.getElementById('donutChart');
-  if (!ctx) return;
+  const wrap = document.getElementById('donutWrap');
+  if (!wrap) return;
 
   if (chartInstances.donut) { chartInstances.donut.destroy(); chartInstances.donut = null; }
 
@@ -375,22 +381,24 @@ function renderDonutChart() {
 
   // Show placeholder if no data
   if (data.length === 0) {
-    const wrap = document.getElementById('donutWrap');
-    if (wrap) {
-      wrap.innerHTML = `
-        <div class="donut-placeholder">
-          <i class="material-icons-round">pie_chart</i>
-          <p>No expense data yet.<br>Add expenses to see the breakdown.</p>
-        </div>`;
-    }
+    wrap.innerHTML = `
+      <div class="donut-placeholder">
+        <i class="material-icons-round">pie_chart</i>
+        <p>No expense data yet.<br>Add expenses to see the breakdown.</p>
+      </div>`;
     return;
   }
 
-  // Restore canvas if it was replaced
-  const wrap = document.getElementById('donutWrap');
-  if (wrap && !wrap.querySelector('canvas')) {
-    wrap.innerHTML = '<canvas id="donutChart"></canvas>';
-  }
+  const totalExp = data.reduce((a, b) => a + b, 0);
+
+  // Restore canvas and dynamic center text wrapper
+  wrap.innerHTML = `
+    <canvas id="donutChart"></canvas>
+    <div class="donut-center-text">
+      <span class="donut-center-val">${fmt(totalExp)}</span>
+      <span class="donut-center-lbl">Spent</span>
+    </div>`;
+
   const canvas = document.getElementById('donutChart');
   if (!canvas) return;
 
@@ -405,33 +413,33 @@ function renderDonutChart() {
       labels,
       datasets: [{
         data,
-        backgroundColor: colors.map(c => c + 'cc'),
+        backgroundColor: colors.map(c => c + 'd0'),
         borderColor: colors,
         borderWidth: 2,
-        hoverOffset: 8
+        hoverOffset: 6
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '62%',
+      cutout: '72%',
       plugins: {
         legend: {
           position: 'bottom',
           labels: {
             color: tc,
-            font: { family: 'Inter', size: 11 },
-            padding: 12, boxWidth: 10, boxHeight: 10,
-            borderRadius: 3
+            font: { family: 'Inter', size: 10, weight: '500' },
+            padding: 10, boxWidth: 8, boxHeight: 8,
+            borderRadius: 4
           }
         },
         tooltip: {
           backgroundColor: ttBg,
-          borderColor: isDark() ? 'rgba(96,165,250,0.2)' : 'rgba(37,99,235,0.15)',
+          borderColor: isDark() ? 'rgba(59, 130, 246, 0.2)' : 'rgba(59, 130, 246, 0.15)',
           borderWidth: 1,
           titleColor: ttTx,
           bodyColor: tc,
-          padding: 10, cornerRadius: 10,
+          padding: 10, cornerRadius: 8,
           callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.parsed)}` }
         }
       }
@@ -611,6 +619,11 @@ function renderSummary() {
   const year = selectedYear;
   setEl('selectedYear', year);
 
+  const btnNext = document.getElementById('btnNextYear');
+  if (btnNext) {
+    btnNext.disabled = year >= new Date().getFullYear();
+  }
+
   const yRev   = sumByYear(userData.revenues, year);
   const yExp   = sumByYear(userData.expenses, year);
   const yAllow = sumByYear(userData.allowances, year);
@@ -634,6 +647,12 @@ function renderSummary() {
     if (ynIcon)  ynIcon.textContent  = 'trending_down';
   }
 
+  // Calculate and display yearly trends (vs previous year)
+  updateYearTrendElement('yearRevenueTrend', userData.revenues, year);
+  updateYearTrendElement('yearExpensesTrend', userData.expenses, year);
+  updateYearTrendElement('yearAllowancesTrend', userData.allowances, year);
+  updateYearNetTrendElement('yearNetTrend', year);
+
   renderNetChart(year);
   renderSummaryTable(year);
 }
@@ -654,7 +673,6 @@ function renderNetChart(year) {
   const gc  = chartGridColor();
   const ttBg = chartTooltipBg();
   const ttTx = chartTooltipText();
-
   chartInstances.net = new Chart(ctx, {
     type: 'line',
     data: {
@@ -663,14 +681,14 @@ function renderNetChart(year) {
         label: 'Net',
         data: netData,
         borderColor: '#3b82f6',
-        backgroundColor: isDark() ? 'rgba(59,130,246,0.08)' : 'rgba(37,99,235,0.06)',
+        backgroundColor: 'rgba(59, 130, 246, 0.06)',
         borderWidth: 2.5,
-        tension: 0.4,
+        tension: 0.38,
         fill: true,
-        pointBackgroundColor: '#60a5fa',
-        pointBorderColor:     '#3b82f6',
-        pointRadius: 5,
-        pointHoverRadius: 8
+        pointBackgroundColor: '#3b82f6',
+        pointBorderColor:     '#60a5fa',
+        pointRadius: 4.5,
+        pointHoverRadius: 7.5
       }]
     },
     options: {
@@ -681,11 +699,11 @@ function renderNetChart(year) {
         legend: { display: false },
         tooltip: {
           backgroundColor: ttBg,
-          borderColor: isDark() ? 'rgba(96,165,250,0.2)' : 'rgba(37,99,235,0.15)',
+          borderColor: isDark() ? 'rgba(59, 130, 246, 0.2)' : 'rgba(59, 130, 246, 0.15)',
           borderWidth: 1,
           titleColor: ttTx,
           bodyColor: tc,
-          padding: 12, cornerRadius: 10,
+          padding: 12, cornerRadius: 8,
           callbacks: {
             label: ctx => {
               const v = ctx.parsed.y;
@@ -747,6 +765,11 @@ function renderSummaryTable(year) {
 }
 
 function changeYear(delta) {
+  const currentYear = new Date().getFullYear();
+  if (selectedYear + delta > currentYear) {
+    showToast('Cannot select future years.', 'error');
+    return;
+  }
   selectedYear += delta;
   renderSummary();
 }
@@ -939,4 +962,131 @@ function sortItems(arr, sort) {
     if (sort==='amount-asc')  return parseFloat(a.amount)-parseFloat(b.amount);
     return 0;
   });
+}
+
+function sumMonthOffset(arr, offset) {
+  const d = new Date();
+  d.setMonth(d.getMonth() - offset);
+  const monthStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  return sumByMonth(arr, monthStr);
+}
+
+function updateTrendElement(id, arr) {
+  const cur = sumMonthOffset(arr, 0);
+  const prev = sumMonthOffset(arr, 1);
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  if (prev === 0) {
+    el.innerHTML = cur > 0 ? '+100.0% <i class="material-icons-round">trending_up</i>' : '0.0% <i class="material-icons-round">trending_flat</i>';
+    el.className = 'card-trend neutral';
+    return;
+  }
+
+  const diff = ((cur - prev) / prev) * 100;
+  const val = Math.abs(diff).toFixed(1) + '%';
+  if (diff > 0) {
+    el.innerHTML = `${val} <i class="material-icons-round">trending_up</i>`;
+    el.className = 'card-trend positive';
+  } else if (diff < 0) {
+    el.innerHTML = `${val} <i class="material-icons-round">trending_down</i>`;
+    el.className = 'card-trend negative';
+  } else {
+    el.innerHTML = `0.0% <i class="material-icons-round">trending_flat</i>`;
+    el.className = 'card-trend neutral';
+  }
+}
+
+function updateNetTrendElement(id) {
+  const curRev = sumMonthOffset(userData.revenues, 0);
+  const curAll = sumMonthOffset(userData.allowances, 0);
+  const curExp = sumMonthOffset(userData.expenses, 0);
+  const curNet = curRev + curAll - curExp;
+
+  const prevRev = sumMonthOffset(userData.revenues, 1);
+  const prevAll = sumMonthOffset(userData.allowances, 1);
+  const prevExp = sumMonthOffset(userData.expenses, 1);
+  const prevNet = prevRev + prevAll - prevExp;
+
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  if (prevNet === 0) {
+    el.innerHTML = curNet > 0 ? '+100.0% <i class="material-icons-round">trending_up</i>' : curNet < 0 ? '-100.0% <i class="material-icons-round">trending_down</i>' : '0.0% <i class="material-icons-round">trending_flat</i>';
+    el.className = 'card-trend neutral';
+    return;
+  }
+
+  const diff = ((curNet - prevNet) / Math.abs(prevNet)) * 100;
+  const val = Math.abs(diff).toFixed(1) + '%';
+  if (diff > 0) {
+    el.innerHTML = `${val} <i class="material-icons-round">trending_up</i>`;
+    el.className = 'card-trend positive';
+  } else if (diff < 0) {
+    el.innerHTML = `${val} <i class="material-icons-round">trending_down</i>`;
+    el.className = 'card-trend negative';
+  } else {
+    el.innerHTML = `0.0% <i class="material-icons-round">trending_flat</i>`;
+    el.className = 'card-trend neutral';
+  }
+}
+
+function updateYearTrendElement(id, arr, year) {
+  const cur = sumByYear(arr, year);
+  const prev = sumByYear(arr, year - 1);
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  if (prev === 0) {
+    el.innerHTML = cur > 0 ? '+100.0% <i class="material-icons-round">trending_up</i>' : '0.0% <i class="material-icons-round">trending_flat</i>';
+    el.className = 'card-trend neutral';
+    return;
+  }
+
+  const diff = ((cur - prev) / prev) * 100;
+  const val = Math.abs(diff).toFixed(1) + '%';
+  if (diff > 0) {
+    el.innerHTML = `${val} <i class="material-icons-round">trending_up</i>`;
+    el.className = 'card-trend positive';
+  } else if (diff < 0) {
+    el.innerHTML = `${val} <i class="material-icons-round">trending_down</i>`;
+    el.className = 'card-trend negative';
+  } else {
+    el.innerHTML = `0.0% <i class="material-icons-round">trending_flat</i>`;
+    el.className = 'card-trend neutral';
+  }
+}
+
+function updateYearNetTrendElement(id, year) {
+  const curRev = sumByYear(userData.revenues, year);
+  const curAll = sumByYear(userData.allowances, year);
+  const curExp = sumByYear(userData.expenses, year);
+  const curNet = curRev + curAll - curExp;
+
+  const prevRev = sumByYear(userData.revenues, year - 1);
+  const prevAll = sumByYear(userData.allowances, year - 1);
+  const prevExp = sumByYear(userData.expenses, year - 1);
+  const prevNet = prevRev + prevAll - prevExp;
+
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  if (prevNet === 0) {
+    el.innerHTML = curNet > 0 ? '+100.0% <i class="material-icons-round">trending_up</i>' : curNet < 0 ? '-100.0% <i class="material-icons-round">trending_down</i>' : '0.0% <i class="material-icons-round">trending_flat</i>';
+    el.className = 'card-trend neutral';
+    return;
+  }
+
+  const diff = ((curNet - prevNet) / Math.abs(prevNet)) * 100;
+  const val = Math.abs(diff).toFixed(1) + '%';
+  if (diff > 0) {
+    el.innerHTML = `${val} <i class="material-icons-round">trending_up</i>`;
+    el.className = 'card-trend positive';
+  } else if (diff < 0) {
+    el.innerHTML = `${val} <i class="material-icons-round">trending_down</i>`;
+    el.className = 'card-trend negative';
+  } else {
+    el.innerHTML = `0.0% <i class="material-icons-round">trending_flat</i>`;
+    el.className = 'card-trend neutral';
+  }
 }
